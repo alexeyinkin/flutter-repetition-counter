@@ -1,6 +1,6 @@
 name: repetition_counter
 publish_to: none
-version: 1.0.0+3
+version: 1.0.0+4
 
 environment:
   sdk: ^3.11.0
@@ -11,7 +11,7 @@ dependencies:
   clock: ^1.1.2
   collection: ^1.19.1
   flutter: { sdk: flutter }
-  flutter_mediapipe_vision: ^0.3.0
+  flutter_mediapipe_vision: ^0.3.1
   flutter_tts: ^4.2.3
   meta: ^1.17.0
   native_device_orientation: ^2.1.0

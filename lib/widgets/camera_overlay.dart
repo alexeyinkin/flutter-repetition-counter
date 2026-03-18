@@ -20,83 +20,94 @@ class CameraOverlayWidget extends StatelessWidget {
     return ListenableBuilder(
       listenable: ac,
       builder: (_, _) {
-        if (ac.stillCapturer?.isCameraDenied ?? false) {
-          return AllowCameraWidget(stillCapturer: ac.stillCapturer!);
+        switch (ac.stillCapturer?.state ?? .open) {
+          case .closed:
+          case .changing:
+            return const ColoredBox(
+              color: Colors.black,
+              child: SizedBox.expand(),
+            );
+          case .denied:
+            return AllowCameraWidget(stillCapturer: ac.stillCapturer!);
+          case .open:
+            return _buildOpen();
         }
+      },
+    );
+  }
 
-        final cc = ac.cameraController;
-        final shouldShowCamera = cc != null &&
-            (kIsWeb || ac.viewController.mode.shouldShowCamera);
+  Widget _buildOpen() {
+    final cc = ac.cameraController;
+    final shouldShowCamera =
+        cc != null && (kIsWeb || ac.viewController.mode.shouldShowCamera);
 
-        return Stack(
-          children: [
-            if (shouldShowCamera) ...[
-              ListenableBuilder(
-                listenable: cc,
-                builder: (_, _) => RepaintBoundary(child: CameraPreview(cc)),
+    return Stack(
+      children: [
+        if (shouldShowCamera) ...[
+          ListenableBuilder(
+            listenable: cc,
+            builder: (_, _) => RepaintBoundary(child: CameraPreview(cc)),
+          ),
+
+          if (!ac.viewController.mode.shouldShowCamera)
+            const Positioned.fill(child: ColoredBox(color: Colors.black)),
+        ],
+
+        if (ac.viewController.mode.shouldShowSkeleton)
+          Positioned.fill(
+            child: RepaintBoundary(
+              child: CustomPaint(painter: PosePainter(ac.poseDetector)),
+            ),
+          ),
+
+        Positioned.fill(
+          child: RepaintBoundary(
+            child: CustomPaint(
+              painter: RecentEventsPainter(
+                ac.eventAccumulator,
+                tickEmitter: ac.tickEmitter,
               ),
+            ),
+          ),
+        ),
 
-              if (!ac.viewController.mode.shouldShowCamera)
-                const Positioned.fill(child: ColoredBox(color: Colors.black)),
-            ],
-
-            if (ac.viewController.mode.shouldShowSkeleton)
-              Positioned.fill(
-                child: RepaintBoundary(
-                  child: CustomPaint(painter: PosePainter(ac.poseDetector)),
-                ),
-              ),
-
-            Positioned.fill(
-              child: RepaintBoundary(
-                child: CustomPaint(
-                  painter: RecentEventsPainter(
-                    ac.eventAccumulator,
-                    tickEmitter: ac.tickEmitter,
-                  ),
+        if (ac.viewController.mode.shouldShowCharts) ...[
+          Positioned.fill(
+            child: RepaintBoundary(
+              child: CustomPaint(
+                painter: ChartStackPainter(
+                  ac.timeSeriesAccumulator,
+                  eventAccumulator: ac.eventAccumulator,
+                  normalizedRect: const Rect.fromLTRB(0, 0, .25, 1),
+                  showWindowLabels: false,
                 ),
               ),
             ),
+          ),
 
-            if (ac.viewController.mode.shouldShowCharts) ...[
-              Positioned.fill(
-                child: RepaintBoundary(
-                  child: CustomPaint(
-                    painter: ChartStackPainter(
-                      ac.timeSeriesAccumulator,
-                      eventAccumulator: ac.eventAccumulator,
-                      normalizedRect: const Rect.fromLTRB(0, 0, .25, 1),
-                      showWindowLabels: false,
-                    ),
-                  ),
+          Positioned.fill(
+            child: RepaintBoundary(
+              child: CustomPaint(
+                painter: ac.detector.getPainter(
+                  eventAccumulator: ac.eventAccumulator,
                 ),
               ),
+            ),
+          ),
 
-              Positioned.fill(
-                child: RepaintBoundary(
-                  child: CustomPaint(
-                    painter: ac.detector.getPainter(
-                      eventAccumulator: ac.eventAccumulator,
-                    ),
-                  ),
+          Positioned.fill(
+            child: RepaintBoundary(
+              child: CustomPaint(
+                painter: PerformancePainter(
+                  ac.performanceMonitors,
+                  normalizedRect: const Rect.fromLTRB(.27, 0, .73, .3),
+                  tickEmitter: ac.tickEmitter,
                 ),
               ),
-
-              Positioned.fill(
-                child: RepaintBoundary(
-                  child: CustomPaint(
-                    painter: PerformancePainter(
-                      ac.performanceMonitors,
-                      normalizedRect: const Rect.fromLTRB(.27, 0, .73, .3),
-                      tickEmitter: ac.tickEmitter,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ],
-        );
-      },
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

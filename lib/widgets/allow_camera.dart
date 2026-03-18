@@ -27,7 +27,11 @@ class AllowCameraWidget extends StatelessWidget {
     switch (status) {
       case .granted:
       case .denied:
-        await stillCapturer.setDefaultCamera();
+        if (await Permission.camera.shouldShowRequestRationale) {
+          await stillCapturer.setDefaultCamera();
+        } else {
+          await openAppSettings();
+        }
       default: // ignore: no_default_cases
         await openAppSettings();
     }

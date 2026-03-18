@@ -1,0 +1,45 @@
+PODS:
+  - Flutter (1.0.0)
+  - flutter_mediapipe_vision_ios (0.3.1):
+    - Flutter
+    - MediaPipeTasksVision
+  - flutter_tts (0.0.1):
+    - Flutter
+  - MediaPipeTasksCommon (0.10.21)
+  - MediaPipeTasksVision (0.10.21):
+    - MediaPipeTasksCommon (= 0.10.21)
+  - permission_handler_apple (9.3.0):
+    - Flutter
+
+DEPENDENCIES:
+  - Flutter (from `Flutter`)
+  - flutter_mediapipe_vision_ios (from `.symlinks/plugins/flutter_mediapipe_vision_ios/ios`)
+  - flutter_tts (from `.symlinks/plugins/flutter_tts/ios`)
+  - permission_handler_apple (from `.symlinks/plugins/permission_handler_apple/ios`)
+
+SPEC REPOS:
+  trunk:
+    - MediaPipeTasksCommon
+    - MediaPipeTasksVision
+
+EXTERNAL SOURCES:
+  Flutter:
+    :path: Flutter
+  flutter_mediapipe_vision_ios:
+    :path: ".symlinks/plugins/flutter_mediapipe_vision_ios/ios"
+  flutter_tts:
+    :path: ".symlinks/plugins/flutter_tts/ios"
+  permission_handler_apple:
+    :path: ".symlinks/plugins/permission_handler_apple/ios"
+
+SPEC CHECKSUMS:
+  Flutter: cabc95a1d2626b1b06e7179b784ebcf0c0cde467
+  flutter_mediapipe_vision_ios: ef791948d918b453b2e354f737201768ac16795e
+  flutter_tts: 0f492aab6accf87059b72354fcb4ba934304771d
+  MediaPipeTasksCommon: 6cfa29170d4900f04d250ad95ec058f14a741f38
+  MediaPipeTasksVision: 7b1c0f5a5820e87e9d96926f5e65d8cd3744fac2
+  permission_handler_apple: 9878588469a2b0d0fc1e048d9f43605f92e6cec2
+
+PODFILE CHECKSUM: 8f33203c9dd9c1dca25f1698a90848ca31952873
+
+COCOAPODS: 1.16.2

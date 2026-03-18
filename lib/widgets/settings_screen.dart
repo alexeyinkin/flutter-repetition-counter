@@ -45,6 +45,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _closeTimer = Timer(_closeTimeout, widget.closeCallback);
   }
 
+  void _close() {
+    _closeTimer?.cancel();
+    widget.closeCallback();
+  }
+
   @override
   Widget build(BuildContext context) {
     final vc = widget.appController.viewController;
@@ -52,7 +57,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final s = widget.appController.stillCapturer;
 
     return GestureDetector(
-      onTap: widget.closeCallback,
+      onTap: _close,
       child: ColoredBox(
         color: const Color(0xB0000000),
         child: Padding(

@@ -21,6 +21,7 @@ abstract class StillCapturer extends Analyzer<void, Still> with ChangeNotifier {
 
   CameraController? get cameraController => _cameraController;
 
+  StillCapturerState get state => _state;
   StillCapturerState _state = .closed;
   NativeDeviceOrientation _orientation = .portraitUp;
 
@@ -49,10 +50,19 @@ abstract class StillCapturer extends Analyzer<void, Still> with ChangeNotifier {
     _orientation = newValue;
   }
 
-  int _getNeedsClockwiseQuarterTurns() =>
-      ((_cameraController?.description.sensorOrientation ?? 0) ~/ 90 +
-          _getClockwiseQuarterTurnsToPortraitUp()) %
-      4;
+  int _getNeedsClockwiseQuarterTurns() {
+    if (kIsWeb) {
+      return 0;
+    }
+
+    if (Platform.isAndroid) {
+      return ((_cameraController?.description.sensorOrientation ?? 0) ~/ 90 +
+              _getClockwiseQuarterTurnsToPortraitUp()) %
+          4;
+    }
+
+    return 0;
+  }
 
   int _getClockwiseQuarterTurnsToPortraitUp() => switch (_orientation) {
     .portraitUp => 0,
@@ -100,20 +110,6 @@ abstract class StillCapturer extends Analyzer<void, Still> with ChangeNotifier {
     }
   }
 
-  Future<void> nextCamera() async {
-    final cd = _cameraController?.description;
-    final cameras = await getAvailableCameras();
-
-    if (cd == null) {
-      await setCameraDescription(cameras.first);
-      return;
-    }
-
-    await setCameraDescription(
-      cameras[(cameras.indexOf(cd) + 1) % cameras.length],
-    );
-  }
-
   Future<List<CameraDescription>> getAvailableCameras() => availableCameras();
 
   Future<void> setCameraDescription(CameraDescription description) async {
@@ -136,10 +132,12 @@ abstract class StillCapturer extends Analyzer<void, Still> with ChangeNotifier {
     } on CameraException catch (ex) {
       // Android allows listing but not init without permission.
       // Codes: https://github.com/flutter/flutter/issues/69298
-      if (ex.code == 'CameraAccessDenied') {
-        _setState(.denied);
-      } else {
-        _setState(.closed);
+      switch (ex.code) {
+        case 'CameraAccessDenied':
+        case 'CameraAccessDeniedWithoutPrompt':
+          _setState(.denied);
+        default:
+          _setState(.closed);
       }
       print(ex); // ignore: avoid_print
       // ignore: avoid_catches_without_on_clauses
@@ -162,9 +160,18 @@ abstract class StillCapturer extends Analyzer<void, Still> with ChangeNotifier {
 
   bool get isPreviewAvailable => _state == .open;
 
-  bool get _needsHorizontalFlipping =>
-      !kIsWeb &&
-      _cameraController?.description.lensDirection == CameraLensDirection.front;
+  bool get _needsHorizontalFlipping {
+    if (kIsWeb) {
+      return false;
+    }
+
+    if (Platform.isAndroid) {
+      return _cameraController?.description.lensDirection ==
+          CameraLensDirection.front;
+    }
+
+    return false;
+  }
 }
 
 class TakePictureCapturer extends StillCapturer {

@@ -9,7 +9,7 @@ const _color = Color(0xffa0a0a0);
 const _selectedColor = Colors.white;
 const _fillColor = Color(0x80ffffff);
 
-final _fontSizesFromWidth = {150.0: 24.0, 100.0: 18.0, .0: 15.0};
+final _fontSizesFromWidth = {150.0: 24.0, 100.0: 18.0, 70.0: 15.0, .0: 10.0};
 
 final _fontSizesFromHeight = {80.0: 24.0, 60.0: 18.0, .0: 15.0};
 

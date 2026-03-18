@@ -50,7 +50,7 @@ class ParagraphStyles {
 
 class TextStyles {
   static final exerciseChange = TextStyle(
-    fontSize: 96,
+    fontSize: 80,
     fontWeight: FontWeight.bold,
     shadows: [
       Shadow(color: Colors.textBorder, blurRadius: 15),
@@ -61,7 +61,7 @@ class TextStyles {
   );
 
   static final intro = TextStyle(
-    fontSize: 48,
+    fontSize: 40,
     fontWeight: FontWeight.bold,
     shadows: [
       Shadow(color: Colors.textBorder, blurRadius: 7),
@@ -83,13 +83,13 @@ class TextStyles {
   );
 
   static final chartTitle = TextStyle(
-    fontSize: 24,
+    fontSize: 20,
     fontWeight: FontWeight.bold,
     color: Colors.chart,
   );
 
   static final chartLabel = TextStyle(
-    fontSize: 10,
+    fontSize: 8,
     color: Colors.chart,
   );
 }
