@@ -122,7 +122,7 @@ abstract class StillCapturer extends Analyzer<void, Still> with ChangeNotifier {
 
     _cameraController = CameraController(
       description,
-      ResolutionPreset.low,
+      ResolutionPreset.high,
       enableAudio: false,
     );
 
